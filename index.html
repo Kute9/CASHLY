@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cash Flow</title>
+<meta name="claude:search" content="Aplikasi catatan keuangan pribadi berbahasa Indonesia untuk mencatat pemasukan, pengeluaran, hutang piutang, dan saldo kas. Tampilan seperti buku kas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e8e8e8;--kertas:rgba(255,255,255,.62);--tinta:#0c0c0c;--redup:#555;--garis:rgba(0,0,0,.16);--hijau:#0c0c0c;--merah:#c4161c;--aksen:#0c0c0c;--diaksen:#fff;--lembut:rgba(0,0,0,.06);--titik:rgba(0,0,0,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--kertas:rgba(255,255,255,.08);--tinta:#f4f4f4;--redup:#a3a3a3;--garis:rgba(255,255,255,.18);--hijau:#f4f4f4;--merah:#ff5a52;--aksen:#f4f4f4;--diaksen:#000;--lembut:rgba(255,255,255,.07);--titik:rgba(255,255,255,.16)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--kertas:rgba(255,255,255,.08);--tinta:#f4f4f4;--redup:#a3a3a3;--garis:rgba(255,255,255,.18);--hijau:#f4f4f4;--merah:#ff5a52;--aksen:#f4f4f4;--diaksen:#000;--lembut:rgba(255,255,255,.07);--titik:rgba(255,255,255,.16)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tinta);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:30rem;margin:auto;padding:1.25rem 1rem 2rem}
+h1{font-size:1.35rem;font-weight:650;margin:0 0 1rem}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem;background:var(--lembut);padding:.25rem;border-radius:14px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--garis);background:var(--kertas);border-radius:10px;padding:.65rem .75rem;min-width:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--aksen);outline-offset:2px}
+nav button{border:0;background:none;color:var(--redup);min-height:2.75rem;padding:.55rem .2rem;font-size:.9rem;line-height:1.2;text-align:center}
+nav button[aria-pressed=true]{background:var(--kertas);color:var(--aksen);font-weight:600}
+form,.total,ul,#isi>p{background:var(--kertas);border:1px solid var(--garis);border-radius:16px;padding:1rem;margin:0 0 1rem}
+form{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+form input,form select,.total input{background:var(--bg)}
+label{font-size:.82rem;color:var(--redup);display:grid;gap:.25rem;align-content:end}
+label input,label select{color:var(--tinta);font-size:1rem;width:100%}
+.lebar{grid-column:1/-1}
+.utama{background:var(--aksen);color:var(--diaksen);border-color:var(--aksen);font-weight:600}
+.total{display:grid;gap:.5rem}
+.total div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.25rem .75rem}
+ul{list-style:none;padding:0 1rem}
+li{padding:.8rem 0}
+li+li{border-top:1px solid var(--garis)}
+li div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.25rem .75rem;overflow-wrap:anywhere}
+li small{color:var(--redup)}
+li button{font-size:.8rem;padding:.25rem .7rem;margin:.45rem .35rem 0 0;color:var(--redup)}
+.plus{color:var(--hijau)}.minus{color:var(--merah)}
+svg{width:100%;height:6rem;display:block}
+textarea{width:100%;min-height:9rem;padding:.75rem;border-radius:12px;background:var(--kertas);color:var(--tinta);border:1px solid var(--garis);margin-bottom:.75rem}
+#pesan{color:var(--merah);min-height:1.5rem;margin:.25rem 0}
+/* gaya titik monokrom, kaca transparan */
+body{background:var(--bg) radial-gradient(var(--titik) 1px,transparent 1.5px) 0 0/14px 14px}
+h1,nav button,.utama,li b,.total b{font-family:Doto,ui-monospace,monospace;font-weight:800}
+h1{font-size:1.8rem}
+h1::after{content:"";display:inline-block;width:.5rem;height:.5rem;margin-left:.5rem;border-radius:50%;background:#d71921}
+form,.total,ul,#isi>p,nav{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+form,.total,ul,#isi>p{border-radius:24px}
+nav,nav button,.utama,li button{border-radius:999px}
+nav{border:1px solid var(--garis)}
+nav button[aria-pressed=true]{background:var(--tinta);color:var(--bg)}
+input,select,textarea{border-radius:14px}
+form input,form select,.total input{background:var(--lembut)}
+select option{background:var(--bg);color:var(--tinta)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(.75rem + env(safe-area-inset-bottom,0px));width:min(28rem,calc(100% - 1.5rem));background:var(--bg);z-index:5}
+main{padding-bottom:6rem}
+.cepat{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.cepat button{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.cepat small{display:block;font-weight:400;color:var(--redup)}
+.aksi{display:flex;flex-wrap:wrap;gap:.5rem}
+.aksi button{flex:1;border-radius:999px}
+.saklar{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
+.saklar button{border-radius:999px}
+.saklar [aria-pressed=true]{background:var(--tinta);color:var(--bg)}
+.besar{font:800 2rem Doto,monospace;overflow-wrap:anywhere}
+.cek{grid-column:1/-1;display:flex;gap:.5rem;align-items:center}
+.cek input{width:auto}
+h2{font-size:1rem;margin:0 0 .5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Cash Flow</h1>
+<div id="pesan" role="status"></div>
+<div id="isi"></div>
+<nav aria-label="Menu utama"></nav>
+</main>
+<script>
+const KUNCI='bukukeu1',TAB={beranda:'Beranda',kas:'Transaksi',data:'Data'};
+let ubah=0;
+let atur=false,baru=null,D={awal:0,kas:[],hutang:[],kripto:[],cepat:[],modal:0},tab='beranda',lihat='transaksi',jenis='keluar',bulan,yakin='';
+const $=s=>document.querySelector(s);
+const hari=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+bulan=hari().slice(0,7);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(n).toLocaleString('id-ID');
+const angka=t=>{t=String(t||'').replace(/[.\s]/g,'');return /^-?\d+$/.test(t)?+t:t?NaN:0};
+const warna=n=>n<0?'minus':'plus';
+const baris=(a,b,k='')=>`<div><span>${a}</span><b class="${k}">${b}</b></div>`;
+try{D={...D,...JSON.parse(localStorage.getItem(KUNCI)||'{}')}}catch(e){}
+function simpan(){try{localStorage.setItem(KUNCI,JSON.stringify(D));$('#pesan').textContent=''}catch(e){$('#pesan').textContent='Gagal menyimpan. Salin cadangan sebelum menutup.'}}
+const tgl=`<label>Tanggal<input type="date" name="tgl" value="${hari()}" required></label>`;
+const uang='<label>Jumlah (Rp)<input name="jml" inputmode="numeric" placeholder="50000" required></label>';
+const hapus=(j,id)=>`<button data-hapus="${j}:${id}">${yakin===j+':'+id?'Yakin hapus?':'Hapus'}</button>`;
+const daftar=a=>`<ul>${a.join('')||'<li>Belum ada catatan. Isi formulir di atas.</li>'}</ul>`;
+// Quick Lock: catatan siap pakai, sekali ketuk langsung tersimpan.
+function panelCepat(){
+ const q=D.cepat||[];
+ return `<div class="total"><h2>Quick Lock</h2>${q.length?`<div class="cepat">${q.map(x=>`<button data-q="${+x.id}" class="${atur?'minus':''}">${atur?'✕ ':''}${esc(x.label)}<small>${rp(x.jml)}${x.tipe==='saya'?', hutang':x.tipe==='orang'?', piutang':x.tipe==='masuk'?', masuk':''}</small></button>`).join('')}</div><button id="atur">${atur?'Selesai':'Hapus Quick Lock'}</button>`:'<small>Isi formulir di bawah, lalu tekan "Jadikan Quick Lock".</small>'}${baru?`<div role="status"><span>✓ ${esc(baru.label)} tersimpan</span><button id="batal">Batalkan</button></div>`:''}</div>`;
+}
+// Hutang yang ditandai "ubah saldo kas" otomatis jadi arus kas; tidak disimpan dua kali.
+function arus(){
+ const a=D.kas.map(x=>({...x}));
+ for(const h of D.hutang){if(!h.kas)continue;const pinjam=h.tipe==='saya';
+  a.push({id:h.id,dari:1,tgl:h.tgl,jml:h.jml,tipe:pinjam?'masuk':'keluar',kat:pinjam?'Pinjaman diterima':'Meminjamkan',ket:h.nama});
+  if(h.lunas)a.push({id:h.id+.5,dari:1,tgl:h.lunas,jml:h.jml,tipe:pinjam?'keluar':'masuk',kat:pinjam?'Bayar hutang':'Piutang dibayar',ket:h.nama});}
+ return a;
+}
+const jumlah=(l,t)=>l.filter(x=>x.tipe===t).reduce((s,x)=>s+x.jml,0);
+const sisa=t=>jumlah(D.hutang.filter(x=>!x.lunas),t);
+const saldoKas=()=>(D.awal||0)+jumlah(arus(),'masuk')-jumlah(arus(),'keluar');
+const HAL={
+ beranda(){
+  const saldo=saldoKas(),bersih=saldo+sisa('orang')-sisa('saya'),b=D.kas.filter(x=>x.tgl.startsWith(hari().slice(0,7)));
+  const tempo=D.hutang.filter(x=>!x.lunas&&x.tempo).sort((a,b)=>a.tempo.localeCompare(b.tempo)).slice(0,3);
+  return `<div class="total"><span>Kekayaan bersih</span><div class="besar ${warna(bersih)}">${rp(bersih)}</div><small>Kas + piutang - hutang.</small>${baris('Saldo kas',rp(saldo),warna(saldo))}${saldo<0?'<small class="minus">⚠ Kas minus. Pengeluaran melebihi uang yang tercatat.</small>':''}</div>
+  <div class="total"><h2>Bulan ini</h2>${baris('Pemasukan',rp(jumlah(b,'masuk')),'plus')}${baris('Pengeluaran',rp(jumlah(b,'keluar')),'minus')}${(n=>baris(n<0?'Selisih (defisit)':n>0?'Selisih (surplus)':'Selisih',(n>0?'+':'')+rp(n),n?warna(n):''))(jumlah(b,'masuk')-jumlah(b,'keluar'))}</div>
+  <div class="total"><h2>Hutang dan piutang</h2>${baris('Saya harus bayar',rp(sisa('saya')),'minus')}${baris('Akan saya terima',rp(sisa('orang')),'plus')}
+  ${tempo.map(x=>`<small>${x.tempo<hari()?'⚠ Lewat tempo':'Tempo'} ${x.tempo}: ${esc(x.nama)}, ${rp(x.jml)}</small>`).join('')}</div>
+  <button class="utama" data-tab="kas" style="width:100%">Catat transaksi</button>`;
+ },
+ kas(){
+  const hut=jenis==='saya'||jenis==='orang';
+  const form=`<form data-jenis="${hut?'hutang':'kas'}"><label class="lebar">Jenis catatan<select name="tipe" id="jenis">${[['keluar','Pengeluaran'],['masuk','Pemasukan'],['saya','Saya berhutang'],['orang','Orang berhutang ke saya']].map(([v,t])=>`<option value="${v}"${v===jenis?' selected':''}>${t}</option>`).join('')}</select></label>${tgl}${uang}
+  ${hut?`<label>Nama<input name="nama" required></label><label>Jatuh tempo (opsional)<input type="date" name="tempo"></label>`:`<label class="lebar">Kategori<select name="kat">${['Makan','Transport','Belanja','Tagihan','Hiburan','Gaji','Usaha','Lainnya'].map(x=>`<option>${x}</option>`).join('')}</select></label>`}
+  <label class="lebar">Keterangan<input name="ket"></label>${hut?'<label class="cek"><input type="checkbox" name="kas" checked>Uangnya ikut mengubah saldo kas</label>':''}<button class="utama lebar">Simpan</button><button type="button" id="kunci" class="lebar">Jadikan Quick Lock</button></form>
+  <div class="saklar">${[['transaksi','Riwayat'],['hutang','Hutang']].map(([k,v])=>`<button data-lihat="${k}" aria-pressed="${k===lihat}">${v}</button>`).join('')}</div>`;
+  if(lihat==='hutang')return panelCepat()+form+`<div class="total">${baris('Hutang belum lunas',rp(sisa('saya')),'minus')}${baris('Piutang belum dibayar',rp(sisa('orang')),'plus')}</div>`
+  +daftar([...D.hutang].sort((a,b)=>!!a.lunas-!!b.lunas||b.id-a.id).map(x=>`<li>${baris(esc(x.nama),rp(x.jml),x.lunas?'':x.tipe==='saya'?'minus':'plus')}<small>${x.tipe==='saya'?'Saya berhutang':'Piutang'} sejak ${x.tgl}. ${x.lunas?'✓ Lunas '+x.lunas:x.tempo?(x.tempo<hari()?'⚠ Lewat jatuh tempo ':'Jatuh tempo ')+x.tempo:'Belum lunas'} ${esc(x.ket)} ${x.kas?'':'(tidak mengubah kas)'}</small><div><span><button data-kas="${x.id}">${x.kas?'Lepas dari kas':'Hubungkan ke kas'}</button><button data-lunas="${x.id}">${x.lunas?'Batalkan lunas':'Tandai lunas'}</button>${hapus('hutang',x.id)}</span></div></li>`));
+  const semua=arus(),a=semua.filter(x=>x.tgl.startsWith(bulan)).sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id-a.id),b=a.filter(x=>!x.dari),h=a.filter(x=>x.dari);
+  const m=jumlah(b,'masuk'),k=jumlah(b,'keluar'),hn=jumlah(h,'masuk')-jumlah(h,'keluar'),saldo=saldoKas();
+  return panelCepat()+form+`<div class="total">${baris('Saldo kas',rp(saldo),warna(saldo))}<label>Bulan<input type="month" id="bulan" value="${bulan}"></label>${baris('Pemasukan',rp(m),'plus')}${baris('Pengeluaran',rp(k),'minus')}${baris('Arus hutang/piutang',rp(hn),warna(hn))}${baris('Perubahan saldo',rp(m-k+hn),warna(m-k+hn))}</div>`
+  +daftar(a.map(x=>`<li>${baris(esc(x.ket||x.kat),(x.tipe==='masuk'?'+':'-')+rp(x.jml),x.tipe==='masuk'?'plus':'minus')}<small>${x.tgl}, ${esc(x.kat)}</small><div>${x.dari?'<small>Atur di daftar Hutang</small>':`<span><button data-ubah="${x.id}">Ubah</button>${hapus('kas',x.id)}</span>`}</div></li>`));
+ },
+ kripto(){
+  let lalu=D.modal,total=0,menang=0,setor=0;const garis=[D.modal];
+  const a=[...D.kripto].sort((a,b)=>a.tgl.localeCompare(b.tgl)).map(x=>{const pl=x.saldo-lalu-x.setor,dasar=lalu+Math.max(x.setor,0),p=dasar>0?pl/dasar*100:0;lalu=x.saldo;total+=pl;setor+=x.setor;if(pl>0)menang++;garis.push(D.modal+total);return{...x,pl,p}});
+  const lo=Math.min(...garis),r=Math.max(...garis)-lo||1;
+  return `<form data-jenis="modal"><label>Modal awal (Rp)<input inputmode="numeric" name="modal" value="${D.modal||''}" required></label><button>Simpan modal</button></form>
+  <form data-jenis="kripto">${tgl}<label>Saldo akhir hari (Rp)<input inputmode="numeric" name="saldo" required></label>
+  <label class="lebar">Setor (+) atau tarik (-) hari itu<input name="setor" placeholder="0, tarik pakai -"></label><label class="lebar">Catatan: koin, alasan entry, pelajaran<input name="ket"></label><button class="utama lebar">Simpan hari ini</button></form>
+  <div class="total">${baris('Saldo sekarang',rp(lalu))}${baris('Modal + setor - tarik',rp(D.modal+setor))}${baris('Total untung/rugi',rp(total),warna(total))}${baris('Hari untung',a.length?`${menang} dari ${a.length}`:'-')}
+  ${a.length?`<svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Grafik modal awal ditambah untung rugi"><polyline fill="none" stroke="var(--aksen)" stroke-width="2" vector-effect="non-scaling-stroke" points="${garis.map((v,i)=>i/(garis.length-1)*100+','+(38-(v-lo)/r*36)).join(' ')}"/></svg>`:''}</div>`
+  +daftar(a.reverse().map(x=>`<li>${baris(x.tgl,`${x.pl>0?'+':''}${rp(x.pl)} (${x.p.toFixed(1)}%)`,warna(x.pl))}<small>Saldo ${rp(x.saldo)}${x.setor?', setor/tarik '+rp(x.setor):''}. ${esc(x.ket)}</small><div>${hapus('kripto',x.id)}</div></li>`));
+ },
+ data(){return `<form data-jenis="awal"><label class="lebar">Saldo awal kas (uang yang sudah ada sebelum mencatat)<input name="awal" inputmode="numeric" value="${D.awal||''}" placeholder="0, minus pakai -"></label><button class="utama lebar">Simpan saldo awal</button></form><p>Data tersimpan di browser perangkat ini. Salin cadangan secara rutin dan simpan di catatan HP.</p><textarea id="teks" aria-label="Teks cadangan">${esc(JSON.stringify(D))}</textarea><div class="aksi"><button id="salin" class="utama">Salin cadangan</button><button id="pulih">${yakin==='pulih'?'Yakin ganti semua data?':'Pulihkan dari teks'}</button></div>`}
+};
+function gambar(){
+ ubah=0;
+ $('nav').innerHTML=Object.entries(TAB).map(([k,v])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${v}</button>`).join('');
+ $('#isi').innerHTML=HAL[tab]();
+}
+document.addEventListener('submit',e=>{
+ e.preventDefault();baru=null;const j=e.target.dataset.jenis,f=Object.fromEntries(new FormData(e.target));
+ const salah=()=>{$('#pesan').textContent='Isi dengan angka bulat rupiah, contoh 1.500.000.';scrollTo(0,0)};
+ if(j==='awal'){const v=angka(f.awal);if(isNaN(v))return salah();D.awal=v}
+ else if(j==='modal'){const m=angka(f.modal);if(!(m>=0))return salah();D.modal=m}
+ else if(j==='kripto'){const sa=angka(f.saldo),se=angka(f.setor);if(!(sa>=0)||isNaN(se))return salah();D.kripto=D.kripto.filter(x=>x.tgl!==f.tgl);D.kripto.push({...f,id:Date.now(),saldo:sa,setor:se})}
+ else{if(f.kas)f.kas=true;const jml=angka(f.jml);if(!(jml>0)){$('#pesan').textContent='Isi jumlah dengan angka bulat, contoh 50000.';scrollTo(0,0);return}if(j==='kas'&&ubah){D.kas=D.kas.map(x=>x.id===ubah?{...f,jml,id:ubah}:x)}else D[j].push({...f,jml,id:Date.now()});if(j==='kas')bulan=f.tgl.slice(0,7);lihat=j==='kas'?'transaksi':'hutang'}
+ simpan();gambar();
+});
+document.addEventListener('change',e=>{if(e.target.id==='jenis'){ubah=0;jenis=e.target.value;gambar();return}if(e.target.id==='bulan'&&e.target.value){bulan=e.target.value;gambar()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.ubah){const x=D.kas.find(x=>x.id==d.ubah);jenis=x.tipe;gambar();ubah=x.id;const m=$('#isi form');for(const n of['tgl','jml','kat','ket'])m.elements[n].value=x[n];m.querySelector('.utama').textContent='Simpan perubahan';scrollTo(0,0)}
+ else if(d.kas){const x=D.hutang.find(x=>x.id==d.kas);x.kas=!x.kas;simpan();gambar()}
+ else if(d.lihat){lihat=d.lihat;yakin='';gambar()}
+ else if(d.q){const x=D.cepat.find(x=>x.id==d.q);if(!x)return;
+  if(atur){D.cepat=D.cepat.filter(y=>y!==x);atur=D.cepat.length>0}
+  else{const j=x.tipe==='saya'||x.tipe==='orang'?'hutang':'kas',{label,...isi}=x,id=Date.now();D[j].push({...isi,id,tgl:hari()});baru={j,id,label};jenis=x.tipe;lihat=j==='kas'?'transaksi':'hutang';if(j==='kas')bulan=hari().slice(0,7)}
+  simpan();gambar()}
+ else if(b.id==='atur'){atur=!atur;baru=null;gambar()}
+ else if(b.id==='batal'&&baru){D[baru.j]=D[baru.j].filter(x=>x.id!==baru.id);baru=null;simpan();gambar()}
+ else if(b.id==='kunci'){const f=Object.fromEntries(new FormData(b.form)),jml=angka(f.jml),hut=f.tipe==='saya'||f.tipe==='orang';
+  const nama=(f.nama||'').trim(),ket=(f.ket||'').trim();
+  if(!(jml>0)||(hut&&!nama)){$('#pesan').textContent=hut?'Isi jumlah dan nama dulu.':'Isi jumlah dulu.';scrollTo(0,0);return}
+  const x={id:Date.now(),label:ket||nama||f.kat,tipe:f.tipe,jml,ket};
+  if(hut){x.nama=nama;if(f.kas)x.kas=true}else x.kat=f.kat;
+  D.cepat=[...(D.cepat||[]),x];baru=null;simpan();gambar();scrollTo(0,0)}
+ else if(d.tab){baru=null;atur=false;ubah=0;tab=d.tab;yakin='';$('#pesan').textContent='';gambar()}
+ else if(d.lunas){const x=D.hutang.find(x=>x.id==d.lunas);x.lunas=x.lunas?'':hari();simpan();gambar()}
+ else if(d.hapus){if(yakin!==d.hapus){yakin=d.hapus;gambar();return}const[j,id]=d.hapus.split(':');D[j]=D[j].filter(x=>x.id!=id);yakin='';simpan();gambar()}
+ else if(b.id==='salin'){const t=$('#teks');t.select();const ok=()=>b.textContent='Tersalin';navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,()=>{document.execCommand('copy')&&ok()}):document.execCommand('copy')&&ok()}
+ else if(b.id==='pulih'){const t=$('#teks').value;let n;try{n=JSON.parse(t);if(!['kas','hutang','kripto'].every(k=>Array.isArray(n[k])))throw 0}catch(x){$('#pesan').textContent='Teks cadangan tidak valid. Tempel seluruh teks yang pernah disalin.';return}
+  if(yakin!=='pulih'){yakin='pulih';b.textContent='Yakin ganti semua data?';return}
+  D={modal:0,awal:0,cepat:[],...n};baru=null;yakin='';simpan();tab='beranda';gambar()}
+});
+gambar();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error));
+}
+</script>
+</body>
+</html>
